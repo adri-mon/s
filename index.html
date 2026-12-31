@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027, XYZ ❤️</title>
+
+  <!-- Romantic Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bgPink: '#ffe6ee',
+            sectionBlush: '#fff5f8',
+            cardWhite: '#ffffff',
+            accentPink: '#d81b60',
+            deepAccent: '#c2185b',
+            inkPrimary: '#4a1525',
+            inkSecondary: '#6d2238',
+            softBorder: '#f7c6d7',
+          },
+          fontFamily: {
+            script: ['"Great Vibes"', 'cursive'],
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Strictly flat, solid pink aesthetic — zero gradients anywhere */
+    html {
+      scroll-behavior: smooth;
+      background-color: #ffe6ee;
+      color: #4a1525;
+    }
+
+    body {
+      background-color: #ffe6ee;
+      color: #4a1525;
+      font-family: 'Playfair Display', Georgia, serif;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Ambient floating hearts background layer */
+    #ambient-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -44px;
+      color: #d81b60;
+      user-select: none;
+      pointer-events: none;
+      animation: driftUp linear forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes driftUp {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(0.8);
+        opacity: 0;
+      }
+      12% {
+        opacity: var(--max-opacity, 0.3);
+      }
+      50% {
+        transform: translateY(-50vh) translateX(var(--sway, 22px)) rotate(14deg) scale(1);
+      }
+      88% {
+        opacity: var(--max-opacity, 0.3);
+      }
+      100% {
+        transform: translateY(-112vh) translateX(calc(var(--sway, 22px) * -1)) rotate(-14deg) scale(1.08);
+        opacity: 0;
+      }
+    }
+
+    /* Interactive heart-shower burst particles */
+    .burst-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      color: #d81b60;
+      user-select: none;
+      animation: burstFly 1.35s ease-out forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes burstFly {
+      0% {
+        transform: translate(-50%, -50%) scale(0.4);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) rotate(var(--rot)) scale(1.2);
+        opacity: 0;
+      }
+    }
+
+    /* Gentle heartbeat pulse */
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.13); }
+      30% { transform: scale(1); }
+      45% { transform: scale(1.09); }
+      70% { transform: scale(1); }
+    }
+
+    .animate-heartbeat {
+      animation: heartbeat 2.4s ease-in-out infinite;
+    }
+
+    /* Chapter scroll reveal */
+    .reveal-chapter {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 1s ease-out, transform 1s ease-out;
+      will-change: opacity, transform;
+    }
+
+    .reveal-chapter.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Slow Polaroid scroll reveal (1.4s ease-out) */
+    .reveal-polaroid {
+      opacity: 0;
+      transform: translateY(50px) rotate(var(--start-rot, 0deg)) scale(0.95);
+      transition: opacity 1.4s ease-out, transform 1.4s ease-out, box-shadow 0.35s ease;
+      will-change: opacity, transform;
+    }
+
+    .reveal-polaroid.is-visible {
+      opacity: 1;
+      transform: translateY(0) rotate(var(--end-rot, 0deg)) scale(1);
+    }
+
+    /* Solid white Polaroid frame */
+    .polaroid-card {
+      background-color: #ffffff;
+      border: 2px solid #f7c6d7;
+      box-shadow: 0 12px 28px rgba(216, 27, 96, 0.12);
+    }
+
+    .polaroid-card.is-visible:hover {
+      transform: translateY(-6px) rotate(0deg) scale(1.015);
+      box-shadow: 0 18px 36px rgba(216, 27, 96, 0.2);
+    }
+
+    /* Solid pink tape strip on top of each Polaroid */
+    .tape-strip {
+      background-color: #f7c6d7;
+      border: 1px solid #d81b60;
+      opacity: 0.9;
+    }
+
+    /* Graceful fallback placeholder when image isn't uploaded yet */
+    .img-fallback {
+      display: none;
+      width: 100%;
+      height: 100%;
+      background-color: #ffe6ee;
+      color: #d81b60;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+    }
+
+    /* Solid flat toast message (replaces alert) */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background-color: #d81b60;
+      color: #ffffff;
+      padding: 12px 24px;
+      border-radius: 9999px;
+      font-size: 0.95rem;
+      z-index: 10000;
+      opacity: 0;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(74, 21, 37, 0.22);
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="bg-bgPink text-inkPrimary antialiased selection:bg-accentPink selection:text-white">
+
+  <!-- Continuous ambient floating hearts background -->
+  <div id="ambient-hearts" aria-hidden="true"></div>
+
+  <!-- Solid toast notification -->
+  <div id="toast" role="status" aria-live="polite">Sending all my love to you, XYZ ♥</div>
+
+  <main class="relative z-10 w-full">
+
+    <!-- =========================================================
+         1. HERO SECTION
+         ========================================================= -->
+    <header class="min-h-screen flex flex-col items-center justify-center px-6 py-20 text-center bg-bgPink">
+      <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-sectionBlush border-2 border-softBorder text-accentPink text-xs sm:text-sm tracking-[0.22em] uppercase font-semibold mb-8">
+        <span>♥</span>
+        <span>New Year Keepsake • 2027</span>
+        <span>♥</span>
+      </div>
+
+      <div class="animate-heartbeat text-accentPink mb-6" aria-hidden="true">
+        <svg class="w-16 h-16 sm:w-20 sm:h-20 mx-auto" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+        </svg>
+      </div>
+
+      <h1 class="font-script text-6xl sm:text-7xl md:text-8xl lg:text-9xl text-accentPink leading-tight mb-5">
+        Happy New Year 2027,
+        <span class="block mt-1">XYZ</span>
+      </h1>
+
+      <p class="max-w-xl mx-auto text-lg sm:text-xl text-inkSecondary italic leading-relaxed mb-10">
+        Seven chapters, seven memories, and a whole lifetime of love ahead. Scroll slowly—each photo waits quietly right after the moment it belongs to.
+      </p>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-md">
+        <button
+          id="btn-send-love"
+          type="button"
+          class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-accentPink hover:bg-deepAccent text-white font-semibold tracking-wide transition-colors border-2 border-accentPink cursor-pointer"
+        >
+          Send Love ♥
+        </button>
+        <a
+          href="#chapter-1"
+          class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-cardWhite hover:bg-sectionBlush text-accentPink font-semibold tracking-wide transition-colors border-2 border-accentPink"
+        >
+          Begin Chapter 1
+        </a>
+      </div>
+
+      <a
+        href="#chapter-1"
+        class="mt-16 inline-flex flex-col items-center text-accentPink hover:text-deepAccent transition-colors"
+        aria-label="Scroll down to Chapter 1"
+      >
+        <span class="text-xs uppercase tracking-[0.25em] text-inkSecondary mb-2">Scroll Down</span>
+        <span class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-sectionBlush border-2 border-softBorder animate-heartbeat text-lg">
+          ♥
+        </span>
+      </a>
+    </header>
+
+    <!-- =========================================================
+         2. CHAPTER 1 + PHOTO 1
+         ========================================================= -->
+    <section id="chapter-1" class="w-full bg-sectionBlush border-y-2 border-softBorder px-6 py-24 sm:py-32">
+      <div class="max-w-3xl mx-auto text-center reveal-chapter mb-20 sm:mb-24">
+        <span class="inline-block px-4 py-1.5 rounded-full bg-bgPink border-2 border-softBorder text-accentPink text-xs font-semibold tracking-[0.2em] uppercase mb-5">
+          Chapter 1 of 7
+        </span>
+        <h2 class="font-script text-5xl sm:text-6xl text-accentPink leading-tight mb-6">
+          Every Little Moment
+        </h2>
+        <div class="bg-cardWhite border-2 border-softBorder rounded-3xl p-8 sm:p-12 space-y-4 text-inkPrimary text-base sm:text-lg leading-relaxed">
+          <p class="font-semibold text-deepAccent italic">My dearest XYZ,</p>
+          <p>
+            Before 2027 begins, I wanted to slow time down and gather my favorite pieces of us. It’s never just the big days I remember—it’s the goofy mirror selfies, the laughter that leaves us breathless, and how effortlessly happy I feel whenever you’re beside me.
+          </p>
+        </div>
+      </div>
+
+      <!-- PHOTO 1 -->
+      <div class="flex justify-center">
+        <figure
+          class="polaroid-card reveal-polaroid relative w-full max-w-sm sm:max-w-md rounded-2xl p-4 sm:p-5 pb-8"
+          style="--start-rot: -4deg; --end-rot: -1.5deg;"
+        >
+          <div class="tape-strip absolute -top-3.5 left-1/2 -translate-x-1/2 w-24 h-6 rounded-sm rotate-1 flex items-center justify-center text-accentPink text-xs" aria-hidden="true">♥</div>
+          <div class="overflow-hidden rounded-xl bg-bgPink border border-softBorder aspect-[4/5]">
+            <img
+              src="IMG_20261203_141316918.jpg"
+              alt="Every little moment with you"
+              class="w-full h-full object-cover"
+              loading="lazy"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="img-fallback">
+              <span class="text-4xl mb-3">♥</span>
+              <p class="font-script text-3xl mb-2">Photo 1</p>
+              <p class="text-xs font-mono bg-cardWhite px-3 py-1 rounded-full border border-softBorder text-inkSecondary break-all">IMG_20261203_141316918.jpg</p>
+            </div>
+          </div>
+          <figcaption class="text-center mt-5">
+            <p class="text-xs uppercase tracking-[0.22em] text-inkSecondary mb-1">Memory 01 / 07</p>
+            <p class="font-script text-3xl sm:text-4xl text-accentPink">Silly selfies &amp; endless laughs</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         3. CHAPTER 2 + PHOTO 2
+         ========================================================= -->
+    <section id="chapter-2" class="w-full bg-bgPink px-6 py-24 sm:py-32">
+      <div class="max-w-3xl mx-auto text-center reveal-chapter mb-20 sm:mb-24">
+        <span class="inline-block px-4 py-1.5 rounded-full bg-sectionBlush border-2 border-softBorder text-accentPink text-xs font-semibold tracking-[0.2em] uppercase mb-5">
+          Chapter 2 of 7
+        </span>
+        <h2 class="font-script text-5xl sm:text-6xl text-accentPink leading-tight mb-6">
+          The Rose &amp; The Quiet Magic
+        </h2>
+        <div class="bg-cardWhite border-2 border-softBorder rounded-3xl p-8 sm:p-12 space-y-4 text-inkPrimary text-base sm:text-lg leading-relaxed">
+          <p>
+            There are moments when the whole room seems to go quiet—when I catch myself just looking at you and wondering how I got so lucky.
+          </p>
+          <p>
+            You don’t even have to try to be extraordinary; your gentleness, your warmth, and the way you hold onto my heart turn simple evenings into memories I want to keep forever.
+          </p>
+        </div>
+      </div>
+
+      <!-- PHOTO 2 -->
+      <div class="flex justify-center">
+        <figure
+          class="polaroid-card reveal-polaroid relative w-full max-w-sm sm:max-w-md rounded-2xl p-4 sm:p-5 pb-8"
+          style="--start-rot: 4deg; --end-rot: 1.5deg;"
+        >
+          <div class="tape-strip absolute -top-3.5 left-1/2 -translate-x-1/2 w-24 h-6 rounded-sm -rotate-1 flex items-center justify-center text-accentPink text-xs" aria-hidden="true">♥</div>
+          <div class="overflow-hidden rounded-xl bg-bgPink border border-softBorder aspect-[4/5]">
+            <img
+              src="IMG_20261205_030518770.jpg"
+              alt="The rose and the quiet magic of looking at you"
+              class="w-full h-full object-cover"
+              loading="lazy"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="img-fallback">
+              <span class="text-4xl mb-3">♥</span>
+              <p class="font-script text-3xl mb-2">Photo 2</p>
+              <p class="text-xs font-mono bg-cardWhite px-3 py-1 rounded-full border border-softBorder text-inkSecondary break-all">IMG_20261205_030518770.jpg</p>
+            </div>
+          </div>
+          <figcaption class="text-center mt-5">
+            <p class="text-xs uppercase tracking-[0.22em] text-inkSecondary mb-1">Memory 02 / 07</p>
+            <p class="font-script text-3xl sm:text-4xl text-accentPink">Looking at you</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         4. CHAPTER 3 + PHOTO 3
+         ========================================================= -->
+    <section id="chapter-3" class="w-full bg-sectionBlush border-y-2 border-softBorder px-6 py-24 sm:py-32">
+      <div class="max-w-3xl mx-auto text-center reveal-chapter mb-20 sm:mb-24">
+        <span class="inline-block px-4 py-1.5 rounded-full bg-bgPink border-2 border-softBorder text-accentPink text-xs font-semibold tracking-[0.2em] uppercase mb-5">
+          Chapter 3 of 7
+        </span>
+        <h2 class="font-script text-5xl sm:text-6xl text-accentPink leading-tight mb-6">
+          Safe In Your Arms
+        </h2>
+        <div class="bg-cardWhite border-2 border-softBorder rounded-3xl p-8 sm:p-12 space-y-4 text-inkPrimary text-base sm:text-lg leading-relaxed">
+          <p>
+            I used to think “home” was a place on a map, until I realized home is simply the feeling of being wrapped up in your arms at the end of a long day.
+          </p>
+          <p>
+            With you, the noise fades out, my shoulders relax, and everything feels right again. Thank you for being my safest space.
+          </p>
+        </div>
+      </div>
+
+      <!-- PHOTO 3 -->
+      <div class="flex justify-center">
+        <figure
+          class="polaroid-card reveal-polaroid relative w-full max-w-sm sm:max-w-md rounded-2xl p-4 sm:p-5 pb-8"
+          style="--start-rot: -4deg; --end-rot: -1deg;"
+        >
+          <div class="tape-strip absolute -top-3.5 left-1/2 -translate-x-1/2 w-24 h-6 rounded-sm rotate-1 flex items-center justify-center text-accentPink text-xs" aria-hidden="true">♥</div>
+          <div class="overflow-hidden rounded-xl bg-bgPink border border-softBorder aspect-[4/5]">
+            <img
+              src="IMG_20261203_195701632.jpg"
+              alt="Home is safe in your arms"
+              class="w-full h-full object-cover"
+              loading="lazy"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="img-fallback">
+              <span class="text-4xl mb-3">♥</span>
+              <p class="font-script text-3xl mb-2">Photo 3</p>
+              <p class="text-xs font-mono bg-cardWhite px-3 py-1 rounded-full border border-softBorder text-inkSecondary break-all">IMG_20261203_195701632.jpg</p>
+            </div>
+          </div>
+          <figcaption class="text-center mt-5">
+            <p class="text-xs uppercase tracking-[0.22em] text-inkSecondary mb-1">Memory 03 / 07</p>
+            <p class="font-script text-3xl sm:text-4xl text-accentPink">Home is you</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         5. CHAPTER 4 + PHOTO 4
+         ========================================================= -->
+    <section id="chapter-4" class="w-full bg-bgPink px-6 py-24 sm:py-32">
+      <div class="max-w-3xl mx-auto text-center reveal-chapter mb-20 sm:mb-24">
+        <span class="inline-block px-4 py-1.5 rounded-full bg-sectionBlush border-2 border-softBorder text-accentPink text-xs font-semibold tracking-[0.2em] uppercase mb-5">
+          Chapter 4 of 7
+        </span>
+        <h2 class="font-script text-5xl sm:text-6xl text-accentPink leading-tight mb-6">
+          Your Smile Lights Up My Year
+        </h2>
+        <div class="bg-cardWhite border-2 border-softBorder rounded-3xl p-8 sm:p-12 space-y-4 text-inkPrimary text-base sm:text-lg leading-relaxed">
+          <p>
+            Out of all the lights, celebrations, and sparkles in the entire year, nothing comes close to the way my heart lights up the second you smile.
+          </p>
+          <p>
+            My biggest wish for 2027 is simple: to keep giving you a thousand more reasons to smile like this, every single week.
+          </p>
+        </div>
+      </div>
+
+      <!-- PHOTO 4 -->
+      <div class="flex justify-center">
+        <figure
+          class="polaroid-card reveal-polaroid relative w-full max-w-sm sm:max-w-md rounded-2xl p-4 sm:p-5 pb-8"
+          style="--start-rot: 4deg; --end-rot: 1.5deg;"
+        >
+          <div class="tape-strip absolute -top-3.5 left-1/2 -translate-x-1/2 w-24 h-6 rounded-sm -rotate-2 flex items-center justify-center text-accentPink text-xs" aria-hidden="true">♥</div>
+          <div class="overflow-hidden rounded-xl bg-bgPink border border-softBorder aspect-[4/5]">
+            <img
+              src="IMG_20261117_020111250.jpg"
+              alt="Your smile lights up my year"
+              class="w-full h-full object-cover"
+              loading="lazy"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="img-fallback">
+              <span class="text-4xl mb-3">♥</span>
+              <p class="font-script text-3xl mb-2">Photo 4</p>
+              <p class="text-xs font-mono bg-cardWhite px-3 py-1 rounded-full border border-softBorder text-inkSecondary break-all">IMG_20261117_020111250.jpg</p>
+            </div>
+          </div>
+          <figcaption class="text-center mt-5">
+            <p class="text-xs uppercase tracking-[0.22em] text-inkSecondary mb-1">Memory 04 / 07</p>
+            <p class="font-script text-3xl sm:text-4xl text-accentPink">My favorite light in the dark</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         6. CHAPTER 5 + PHOTO 5
+         ========================================================= -->
+    <section id="chapter-5" class="w-full bg-sectionBlush border-y-2 border-softBorder px-6 py-24 sm:py-32">
+      <div class="max-w-3xl mx-auto text-center reveal-chapter mb-20 sm:mb-24">
+        <span class="inline-block px-4 py-1.5 rounded-full bg-bgPink border-2 border-softBorder text-accentPink text-xs font-semibold tracking-[0.2em] uppercase mb-5">
+          Chapter 5 of 7
+        </span>
+        <h2 class="font-script text-5xl sm:text-6xl text-accentPink leading-tight mb-6">
+          Late Nights, Good Food &amp; Us
+        </h2>
+        <div class="bg-cardWhite border-2 border-softBorder rounded-3xl p-8 sm:p-12 space-y-4 text-inkPrimary text-base sm:text-lg leading-relaxed">
+          <p>
+            Some of my favorite dates didn’t need a fancy plan—just glowing evening streets, sharing sweet treats, talking about everything and nothing, and realizing I’d rather be right there with you than anywhere else in the world.
+          </p>
+        </div>
+      </div>
+
+      <!-- PHOTO 5 -->
+      <div class="flex justify-center">
+        <figure
+          class="polaroid-card reveal-polaroid relative w-full max-w-sm sm:max-w-md rounded-2xl p-4 sm:p-5 pb-8"
+          style="--start-rot: -4deg; --end-rot: -1.5deg;"
+        >
+          <div class="tape-strip absolute -top-3.5 left-1/2 -translate-x-1/2 w-24 h-6 rounded-sm rotate-2 flex items-center justify-center text-accentPink text-xs" aria-hidden="true">♥</div>
+          <div class="overflow-hidden rounded-xl bg-bgPink border border-softBorder aspect-[4/5]">
+            <img
+              src="IMG_20261125_192531883.jpg"
+              alt="Late nights, good food and us"
+              class="w-full h-full object-cover"
+              loading="lazy"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="img-fallback">
+              <span class="text-4xl mb-3">♥</span>
+              <p class="font-script text-3xl mb-2">Photo 5</p>
+              <p class="text-xs font-mono bg-cardWhite px-3 py-1 rounded-full border border-softBorder text-inkSecondary break-all">IMG_20261125_192531883.jpg</p>
+            </div>
+          </div>
+          <figcaption class="text-center mt-5">
+            <p class="text-xs uppercase tracking-[0.22em] text-inkSecondary mb-1">Memory 05 / 07</p>
+            <p class="font-script text-3xl sm:text-4xl text-accentPink">Sweet dates &amp; late evenings</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         7. CHAPTER 6 + PHOTO 6
+         ========================================================= -->
+    <section id="chapter-6" class="w-full bg-bgPink px-6 py-24 sm:py-32">
+      <div class="max-w-3xl mx-auto text-center reveal-chapter mb-20 sm:mb-24">
+        <span class="inline-block px-4 py-1.5 rounded-full bg-sectionBlush border-2 border-softBorder text-accentPink text-xs font-semibold tracking-[0.2em] uppercase mb-5">
+          Chapter 6 of 7
+        </span>
+        <h2 class="font-script text-5xl sm:text-6xl text-accentPink leading-tight mb-6">
+          Every Journey Together
+        </h2>
+        <div class="bg-cardWhite border-2 border-softBorder rounded-3xl p-8 sm:p-12 space-y-4 text-inkPrimary text-base sm:text-lg leading-relaxed">
+          <p>
+            Whether it’s a long trip, shared headphones, or simply moving through another busy week side by side, every journey feels lighter and sweeter with you beside me.
+          </p>
+          <p>
+            No matter how far 2027 takes us, you are still my favorite travel buddy and my favorite person to come back to.
+          </p>
+        </div>
+      </div>
+
+      <!-- PHOTO 6 -->
+      <div class="flex justify-center">
+        <figure
+          class="polaroid-card reveal-polaroid relative w-full max-w-sm sm:max-w-md rounded-2xl p-4 sm:p-5 pb-8"
+          style="--start-rot: 4deg; --end-rot: 1deg;"
+        >
+          <div class="tape-strip absolute -top-3.5 left-1/2 -translate-x-1/2 w-24 h-6 rounded-sm -rotate-1 flex items-center justify-center text-accentPink text-xs" aria-hidden="true">♥</div>
+          <div class="overflow-hidden rounded-xl bg-bgPink border border-softBorder aspect-[4/5]">
+            <img
+              src="IMG_20261203_013936898.jpg"
+              alt="Every journey together side by side"
+              class="w-full h-full object-cover"
+              loading="lazy"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="img-fallback">
+              <span class="text-4xl mb-3">♥</span>
+              <p class="font-script text-3xl mb-2">Photo 6</p>
+              <p class="text-xs font-mono bg-cardWhite px-3 py-1 rounded-full border border-softBorder text-inkSecondary break-all">IMG_20261203_013936898.jpg</p>
+            </div>
+          </div>
+          <figcaption class="text-center mt-5">
+            <p class="text-xs uppercase tracking-[0.22em] text-inkSecondary mb-1">Memory 06 / 07</p>
+            <p class="font-script text-3xl sm:text-4xl text-accentPink">Side by side, always</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         8. CHAPTER 7 (PROMISES & WISHES) + PHOTO 7
+         ========================================================= -->
+    <section id="chapter-7" class="w-full bg-sectionBlush border-y-2 border-softBorder px-6 py-24 sm:py-32">
+      <div class="max-w-5xl mx-auto reveal-chapter mb-20 sm:mb-24">
+        <div class="text-center mb-14">
+          <span class="inline-block px-4 py-1.5 rounded-full bg-bgPink border-2 border-softBorder text-accentPink text-xs font-semibold tracking-[0.2em] uppercase mb-5">
+            Chapter 7 of 7
+          </span>
+          <h2 class="font-script text-5xl sm:text-6xl text-accentPink leading-tight mb-4">
+            Holding Hands Into 2027
+          </h2>
+          <p class="max-w-xl mx-auto text-inkSecondary italic text-base sm:text-lg">
+            Three promises and a handful of wishes I’m carrying into the new year with you.
+          </p>
+        </div>
+
+        <!-- 3-Column Promises Row -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+          <div class="bg-cardWhite border-2 border-accentPink rounded-3xl p-7 text-center">
+            <div class="w-11 h-11 mx-auto mb-4 rounded-full bg-bgPink border-2 border-softBorder flex items-center justify-center text-accentPink text-lg">♥</div>
+            <h3 class="font-script text-4xl text-accentPink mb-2">Always Listening</h3>
+            <p class="text-inkPrimary text-sm sm:text-base leading-relaxed">
+              For your biggest dreams, your quietest thoughts, and every little story in between.
+            </p>
+          </div>
+          <div class="bg-cardWhite border-2 border-accentPink rounded-3xl p-7 text-center">
+            <div class="w-11 h-11 mx-auto mb-4 rounded-full bg-bgPink border-2 border-softBorder flex items-center justify-center text-accentPink text-lg">♥</div>
+            <h3 class="font-script text-4xl text-accentPink mb-2">Always Cheering</h3>
+            <p class="text-inkPrimary text-sm sm:text-base leading-relaxed">
+              Proud of who you are, cheering for everything you chase, right beside you at every step.
+            </p>
+          </div>
+          <div class="bg-cardWhite border-2 border-accentPink rounded-3xl p-7 text-center">
+            <div class="w-11 h-11 mx-auto mb-4 rounded-full bg-bgPink border-2 border-softBorder flex items-center justify-center text-accentPink text-lg">♥</div>
+            <h3 class="font-script text-4xl text-accentPink mb-2">Always Choosing You</h3>
+            <p class="text-inkPrimary text-sm sm:text-base leading-relaxed">
+              Through every season of 2027, choosing patience, kindness, and you—over and over again.
+            </p>
+          </div>
+        </div>
+
+        <!-- 2027 Wishes List -->
+        <div class="max-w-2xl mx-auto bg-cardWhite border-2 border-softBorder rounded-3xl p-8 sm:p-10">
+          <h3 class="font-script text-4xl text-accentPink text-center mb-6">Our 2027 Wishes</h3>
+          <ul class="space-y-3.5 text-inkPrimary text-base sm:text-lg">
+            <li class="flex items-start gap-3">
+              <span class="flex-shrink-0 w-6 h-6 rounded-full bg-accentPink text-white flex items-center justify-center text-xs mt-1">✓</span>
+              <span>More spontaneous mirror selfies and candid laughs together.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="flex-shrink-0 w-6 h-6 rounded-full bg-accentPink text-white flex items-center justify-center text-xs mt-1">✓</span>
+              <span>More cozy food dates and late-night walks hand in hand.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="flex-shrink-0 w-6 h-6 rounded-full bg-accentPink text-white flex items-center justify-center text-xs mt-1">✓</span>
+              <span>New trips, shared playlists, and quiet comfort wherever we go.</span>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="flex-shrink-0 w-6 h-6 rounded-full bg-accentPink text-white flex items-center justify-center text-xs mt-1">✓</span>
+              <span>Never letting go of each other’s hand, no matter what comes our way.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- PHOTO 7 -->
+      <div class="flex justify-center">
+        <figure
+          class="polaroid-card reveal-polaroid relative w-full max-w-sm sm:max-w-md rounded-2xl p-4 sm:p-5 pb-8"
+          style="--start-rot: -3deg; --end-rot: 0deg;"
+        >
+          <div class="tape-strip absolute -top-3.5 left-1/2 -translate-x-1/2 w-24 h-6 rounded-sm rotate-1 flex items-center justify-center text-accentPink text-xs" aria-hidden="true">♥</div>
+          <div class="overflow-hidden rounded-xl bg-bgPink border border-softBorder aspect-[4/5]">
+            <img
+              src="IMG_20261116_224300066.jpg"
+              alt="Holding hands into 2027"
+              class="w-full h-full object-cover"
+              loading="lazy"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <div class="img-fallback">
+              <span class="text-4xl mb-3">♥</span>
+              <p class="font-script text-3xl mb-2">Photo 7</p>
+              <p class="text-xs font-mono bg-cardWhite px-3 py-1 rounded-full border border-softBorder text-inkSecondary break-all">IMG_20261116_224300066.jpg</p>
+            </div>
+          </div>
+          <figcaption class="text-center mt-5">
+            <p class="text-xs uppercase tracking-[0.22em] text-inkSecondary mb-1">Memory 07 / 07</p>
+            <p class="font-script text-3xl sm:text-4xl text-accentPink">Holding onto you forever</p>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         9. GRAND FINALE & FOOTER
+         ========================================================= -->
+    <footer class="w-full bg-bgPink px-6 py-24 sm:py-32 text-center">
+      <div class="max-w-3xl mx-auto reveal-chapter bg-cardWhite border-2 border-softBorder rounded-3xl p-8 sm:p-14">
+        <div class="animate-heartbeat inline-block text-accentPink text-4xl mb-5" aria-hidden="true">♥</div>
+        <h2 class="font-script text-5xl sm:text-6xl md:text-7xl text-accentPink leading-tight mb-6">
+          Forever Yours in 2027, XYZ
+        </h2>
+        <p class="text-inkSecondary text-base sm:text-lg leading-relaxed max-w-xl mx-auto mb-9">
+          Thank you for every memory above and for every memory still waiting for us. Happy New Year, my love.
+        </p>
+
+        <button
+          id="btn-shower-hearts"
+          type="button"
+          class="px-9 py-3.5 rounded-full bg-accentPink hover:bg-deepAccent text-white font-semibold tracking-wide transition-colors border-2 border-accentPink cursor-pointer"
+        >
+          Shower Hearts ♥
+        </button>
+      </div>
+
+      <p class="mt-12 text-xs text-inkSecondary tracking-[0.22em] uppercase">
+        Made with all my heart for XYZ • 2027
+      </p>
+    </footer>
+
+  </main>
+
+  <script>
+    // 1. Continuous ambient floating pink/rose hearts
+    const ambientLayer = document.getElementById('ambient-hearts');
+    const heartChars = ['♥', '❤', '♡', '💕'];
+
+    function spawnAmbientHeart() {
+      const heart = document.createElement('span');
+      heart.className = 'floating-heart';
+      heart.textContent = heartChars[Math.floor(Math.random() * heartChars.length)];
+
+      const size = Math.floor(Math.random() * 18) + 12;
+      const left = Math.random() * 100;
+      const duration = Math.random() * 7 + 9;
+      const sway = (Math.random() - 0.5) * 60;
+      const opacity = (Math.random() * 0.24 + 0.14).toFixed(2);
+
+      heart.style.left = `${left}%`;
+      heart.style.fontSize = `${size}px`;
+      heart.style.animationDuration = `${duration}s`;
+      heart.style.setProperty('--sway', `${sway}px`);
+      heart.style.setProperty('--max-opacity', opacity);
+
+      ambientLayer.appendChild(heart);
+      setTimeout(() => heart.remove(), duration * 1000 + 300);
+    }
+
+    for (let i = 0; i < 16; i++) {
+      setTimeout(spawnAmbientHeart, i * 260);
+    }
+    setInterval(spawnAmbientHeart, 800);
+
+    // 2. Interactive heart-shower burst & solid toast
+    const toast = document.getElementById('toast');
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    function burstHearts(x, y, count = 28) {
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('span');
+        el.className = 'burst-heart';
+        el.textContent = heartChars[Math.floor(Math.random() * heartChars.length)];
+
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+        const dist = 90 + Math.random() * 145;
+        const bx = Math.cos(angle) * dist;
+        const by = Math.sin(angle) * dist - 40;
+        const rot = (Math.random() - 0.5) * 100;
+
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.fontSize = `${16 + Math.random() * 16}px`;
+        el.style.setProperty('--bx', `${bx}px`);
+        el.style.setProperty('--by', `${by}px`);
+        el.style.setProperty('--rot', `${rot}deg`);
+
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1450);
+      }
+    }
+
+    document.getElementById('btn-send-love').addEventListener('click', (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      burstHearts(r.left + r.width / 2, r.top + r.height / 2, 28);
+      for (let i = 0; i < 8; i++) setTimeout(spawnAmbientHeart, i * 100);
+      showToast('Sending all my love to you, XYZ ♥');
+    });
+
+    document.getElementById('btn-shower-hearts').addEventListener('click', (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      burstHearts(r.left + r.width / 2, r.top + r.height / 2, 36);
+      for (let i = 0; i < 14; i++) setTimeout(spawnAmbientHeart, i * 95);
+      showToast('Happy New Year 2027, XYZ! ♥');
+    });
+
+    // 3. IntersectionObserver for chapters and slow-reveal Polaroids
+    const observer = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.14, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    document.querySelectorAll('.reveal-chapter, .reveal-polaroid').forEach((el) => {
+      observer.observe(el);
+    });
+  </script>
+</body>
+</html>
